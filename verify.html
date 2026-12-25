@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Certificate | Afterlife Lots</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<button class="lang" id="lang"></button>
+<style>body{background:#1c1530;color:#fff;height:auto}main{max-width:640px;margin:auto;padding:24px 16px 80px}.cert{background:#fbf5e3;color:#2a1d10;border:8px double #9a7627;padding:24px;text-align:center;margin-top:16px;overflow-wrap:anywhere}#qr{display:flex;justify-content:center;margin:16px}a{color:inherit}@media print{.no{display:none}body{background:#fff}.lang{display:none}}</style>
+<main><form class="no" id="f"><label><span data-t="enter"></span><input id="num" placeholder="TMA-ch_..." style="font:inherit;width:100%;padding:8px"></label><button data-t="check"></button></form>
+<p id="status" role="status"></p>
+<div class="cert" id="cert" hidden><h1 data-t="title"></h1><p data-t="certifies"></p><h2 id="who"></h2><p data-t="owns"></p><h2 id="lot"></h2><p id="meta"></p><p><span data-t="number"></span><br><b id="n"></b></p><div id="qr"></div><a id="link"></a><p><small data-t="note"></small></p></div>
+<p class="no"><button id="print" data-t="print" hidden></button> <a href="/" data-t="home"></a></p></main>
+<script src="/lots.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var T={en:{enter:"Certificate number",check:"Check authenticity",title:"Certificate of Ownership",certifies:"This certifies that",owns:"is the symbolic owner of",number:"Certificate number",note:"Symbolic novelty gift. It grants no real property or rights.",print:"Print or save as PDF",home:"Go to the lots",wait:"Checking…",ok:"Authentic certificate, confirmed against the payment record.",bad:"No paid certificate was found with that number.",err:"The check is not available right now. Try again shortly.",new:"Payment confirmed. Save your certificate and its number."},
+es:{enter:"Número de certificado",check:"Comprobar autenticidad",title:"Certificado de Propiedad",certifies:"Se certifica que",owns:"es propietario simbólico de",number:"Número de certificado",note:"Regalo simbólico de entretenimiento. No otorga propiedad ni derechos reales.",print:"Imprimir o guardar en PDF",home:"Ir a los terrenos",wait:"Comprobando…",ok:"Certificado auténtico, confirmado con el registro de pago.",bad:"No hay ningún certificado pagado con ese número.",err:"La comprobación no está disponible ahora. Inténtalo en un momento.",new:"Pago confirmado. Guarda tu certificado y su número."}};
+var $=function(i){return document.getElementById(i);},q=new URLSearchParams(location.search),lang='en',data=null,state='',tries=0;
+try{if(localStorage.lang==='es')lang='es';}catch(e){}
+function render(){var t=T[lang];document.documentElement.lang=lang;$('lang').textContent=lang==='en'?'Español':'English';
+ document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t[e.dataset.t];});$('status').textContent=state?t[state]:'';
+ $('cert').hidden=$('print').hidden=!data;if(!data)return;
+ var l=LOTS.find(function(x){return x.id===data.lot;}),url=location.origin+'/verify.html?c='+encodeURIComponent(data.number);
+ $('who').textContent=data.name;$('lot').textContent=l[lang][0]+' ('+(l.id[0]==='c'?(lang==='en'?'Heaven':'Cielo'):(lang==='en'?'Hell':'Infierno'))+')';
+ $('meta').textContent=data.date?new Date(data.date).toLocaleDateString(lang):'';$('n').textContent=data.number;$('link').href=$('link').textContent=url;
+ $('qr').innerHTML='';if(window.QRCode)new QRCode($('qr'),{text:url,width:160,height:160});}
+function load(id,isNew){state='wait';data=null;render();
+ fetch('/api/certificate?id='+encodeURIComponent(id)).then(function(r){
+  if(r.status===402&&isNew&&++tries<10){setTimeout(function(){load(id,isNew);},3000);return;}
+  if(r.status===404||r.status===402){state='bad';render();return;}
+  if(!r.ok)throw 0;return r.json().then(function(d){data=d;state=isNew?'new':'ok';render();});
+ }).catch(function(){state='err';render();});}
+$('f').onsubmit=function(e){e.preventDefault();load($('num').value.trim(),false);};
+$('print').onclick=function(){window.print();};
+$('lang').onclick=function(){lang=lang==='en'?'es':'en';try{localStorage.lang=lang;}catch(e){}render();};
+var id=q.get('c'),isNew=q.has('new');if(isNew){try{id=q.get('checkout_id')||localStorage.checkout;}catch(e){id=q.get('checkout_id');}}
+render();if(id)load(id,isNew);
+</script>
+</body>
+</html>

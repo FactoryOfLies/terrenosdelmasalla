@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Afterlife Lots</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<button class="lang" id="lang"></button>
+<div class="split" id="home">
+<button class="half cielo" data-go="cielo"><h2 data-t="heaven"></h2><p data-t="hp"></p><span data-t="see"></span></button>
+<button class="half infierno" data-go="infierno"><h2 data-t="hell"></h2><p data-t="ip"></p><span data-t="see"></span></button>
+</div>
+<section class="view" id="list"><div class="top"><h1 id="l-title"></h1><button class="back" data-go="inicio" data-t="back"></button></div><div class="grid" id="grid"></div><p class="note" data-t="note"></p></section>
+<section class="view" id="detail"><div class="top"><h1 id="d-title"></h1><button class="back" id="d-back" data-t="backl"></button></div>
+<div class="detail"><img id="d-img" alt=""><div class="info"><p id="d-desc"></p><b id="d-units"></b><span class="usd" id="d-usd"></span><button class="buy big" id="d-buy"></button><p class="note" data-t="note"></p></div></div></section>
+<dialog id="dlg"><form id="f"><label><span data-t="owner"></span><input id="owner" required minlength="2" maxlength="60" autocomplete="name"></label><p id="err" role="alert"></p><button id="pay" data-t="pay"></button><button type="button" id="cancel" data-t="cancel"></button></form></dialog>
+<script src="/lots.js"></script>
+<script>
+var T={en:{heaven:"Heaven",hell:"Hell",hp:"Lots above the clouds, with an eternal view.",ip:"Blazing lots, ideal for those unafraid of fire.",see:"View lots",th:"Lots in Heaven",ti:"Lots in Hell",back:"Back",backl:"Back to the lots",reserve:"Reserve",buy:"Buy for ",c:"prayers",h:"souls",owner:"Owner's name, as it will appear on the certificate",pay:"Continue to payment",cancel:"Cancel",err:"The payment could not be started. Try again.",note:"Symbolic novelty gift. It grants no real property or rights."},
+es:{heaven:"Cielo",hell:"Infierno",hp:"Terrenos sobre las nubes, con vista eterna.",ip:"Terrenos ardientes, ideales para quien no teme al fuego.",see:"Ver terrenos",th:"Terrenos en el Cielo",ti:"Terrenos en el Infierno",back:"Volver",backl:"Volver a los terrenos",reserve:"Reservar",buy:"Comprar por ",c:"plegarias",h:"almas",owner:"Nombre del propietario, como saldrá en el certificado",pay:"Continuar al pago",cancel:"Cancelar",err:"No se pudo iniciar el pago. Inténtalo de nuevo.",note:"Regalo simbólico de entretenimiento. No otorga propiedad ni derechos reales."}};
+var lang='en';try{if(localStorage.lang==='es')lang='es';}catch(e){}
+var cur=null,$=function(i){return document.getElementById(i);};
+function units(l){return l.units.toLocaleString(lang==='es'?'es-ES':'en-US')+' '+T[lang][l.id[0]];}
+function usd(l){return '$'+l.price.toFixed(2)+' USD';}
+function render(){
+ var t=T[lang],h=location.hash.slice(1),m=/^(lote|casa)-(\d+)$/.exec(h);
+ document.documentElement.lang=lang;$('lang').textContent=lang==='en'?'Español':'English';
+ document.title=lang==='en'?'Afterlife Lots':'Terrenos del Más Allá';
+ document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t[e.dataset.t];});
+ cur=m?LOTS.find(function(l){return l.id===(m[1]==='lote'?'c':'h')+m[2];}):null;
+ var list=h==='cielo'?'c':h==='infierno'?'h':null;
+ $('home').style.display=cur||list?'none':'flex';
+ $('list').className='view'+(list?' on v-'+(list==='c'?'cielo':'infierno'):'');
+ $('detail').className='view'+(cur?' on v-'+(cur.id[0]==='c'?'cielo':'infierno'):'');
+ if(list){$('l-title').textContent=list==='c'?t.th:t.ti;$('grid').innerHTML='';
+  LOTS.filter(function(l){return l.id[0]===list;}).forEach(function(l){var a=document.createElement('article');a.className='lot';
+   a.innerHTML='<img src="'+l.img+'" alt="" loading="lazy"><div><h3>'+l[lang][0]+'</h3><p>'+l[lang][1]+'</p><b>'+units(l)+'</b><span class="usd">'+usd(l)+'</span><button class="buy">'+t.reserve+'</button></div>';
+   a.querySelector('button').onclick=function(){location.hash=(list==='c'?'lote-':'casa-')+l.id.slice(1);};$('grid').appendChild(a);});}
+ if(cur){$('d-title').textContent=cur[lang][0];$('d-img').src=cur.big;$('d-img').alt=cur[lang][0];$('d-desc').textContent=cur[lang][1];$('d-units').textContent=units(cur);$('d-usd').textContent=usd(cur);$('d-buy').textContent=t.buy+usd(cur);}
+}
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){location.hash=b.dataset.go;};});
+$('d-back').onclick=function(){location.hash=cur.id[0]==='c'?'cielo':'infierno';};
+$('lang').onclick=function(){lang=lang==='en'?'es':'en';try{localStorage.lang=lang;}catch(e){}render();};
+$('d-buy').onclick=function(){$('err').textContent='';$('dlg').showModal();};
+$('cancel').onclick=function(){$('dlg').close();};
+$('f').onsubmit=function(e){e.preventDefault();$('pay').disabled=true;
+ fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lot:cur.id,name:$('owner').value,lang:lang})})
+ .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){try{localStorage.checkout=d.id;}catch(e){}location.href=d.url;})
+ .catch(function(){$('err').textContent=T[lang].err;$('pay').disabled=false;});};
+window.onhashchange=function(){window.scrollTo(0,0);render();};render();
+</script>
+</body>
+</html>
