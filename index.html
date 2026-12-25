@@ -10,6 +10,7 @@
 <body>
 <button class="lang" id="lang"></button>
 <div class="split" id="home">
+<a href="/verify.html" data-t="verify" style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;color:#222;border:2px solid #222;font:700 1rem Georgia,serif;padding:8px 14px;text-decoration:none"></a>
 <button class="half cielo" data-go="cielo"><h2 data-t="heaven"></h2><p data-t="hp"></p><span data-t="see"></span></button>
 <button class="half infierno" data-go="infierno"><h2 data-t="hell"></h2><p data-t="ip"></p><span data-t="see"></span></button>
 </div>
@@ -19,8 +20,8 @@
 <dialog id="dlg"><form id="f"><label><span data-t="owner"></span><input id="owner" required minlength="2" maxlength="60" autocomplete="name"></label><p id="err" role="alert"></p><button id="pay" data-t="pay"></button><button type="button" id="cancel" data-t="cancel"></button></form></dialog>
 <script src="/lots.js"></script>
 <script>
-var T={en:{heaven:"Heaven",hell:"Hell",hp:"Lots above the clouds, with an eternal view.",ip:"Blazing lots, ideal for those unafraid of fire.",see:"View lots",th:"Lots in Heaven",ti:"Lots in Hell",back:"Back",backl:"Back to the lots",reserve:"Reserve",buy:"Buy for ",c:"prayers",h:"souls",owner:"Owner's name, as it will appear on the certificate",pay:"Continue to payment",cancel:"Cancel",err:"The payment could not be started. Try again.",note:"Symbolic novelty gift. It grants no real property or rights."},
-es:{heaven:"Cielo",hell:"Infierno",hp:"Terrenos sobre las nubes, con vista eterna.",ip:"Terrenos ardientes, ideales para quien no teme al fuego.",see:"Ver terrenos",th:"Terrenos en el Cielo",ti:"Terrenos en el Infierno",back:"Volver",backl:"Volver a los terrenos",reserve:"Reservar",buy:"Comprar por ",c:"plegarias",h:"almas",owner:"Nombre del propietario, como saldrá en el certificado",pay:"Continuar al pago",cancel:"Cancelar",err:"No se pudo iniciar el pago. Inténtalo de nuevo.",note:"Regalo simbólico de entretenimiento. No otorga propiedad ni derechos reales."}};
+var T={en:{verify:"Verify a certificate",heaven:"Heaven",hell:"Hell",hp:"Lots above the clouds, with an eternal view.",ip:"Blazing lots, ideal for those unafraid of fire.",see:"View lots",th:"Lots in Heaven",ti:"Lots in Hell",back:"Back",backl:"Back to the lots",reserve:"Reserve",buy:"Buy for ",c:"prayers",h:"souls",owner:"Owner's name, as it will appear on the certificate",pay:"Continue to payment",cancel:"Cancel",err:"The payment could not be started. Try again.",note:"Symbolic novelty gift. It grants no real property or rights."},
+es:{verify:"Verificar certificado",heaven:"Cielo",hell:"Infierno",hp:"Terrenos sobre las nubes, con vista eterna.",ip:"Terrenos ardientes, ideales para quien no teme al fuego.",see:"Ver terrenos",th:"Terrenos en el Cielo",ti:"Terrenos en el Infierno",back:"Volver",backl:"Volver a los terrenos",reserve:"Reservar",buy:"Comprar por ",c:"plegarias",h:"almas",owner:"Nombre del propietario, como saldrá en el certificado",pay:"Continuar al pago",cancel:"Cancelar",err:"No se pudo iniciar el pago. Inténtalo de nuevo.",note:"Regalo simbólico de entretenimiento. No otorga propiedad ni derechos reales."}};
 var lang='en';try{if(localStorage.lang==='es')lang='es';}catch(e){}
 var cur=null,$=function(i){return document.getElementById(i);};
 function units(l){return l.units.toLocaleString(lang==='es'?'es-ES':'en-US')+' '+T[lang][l.id[0]];}
